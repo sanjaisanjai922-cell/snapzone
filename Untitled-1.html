@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapZone – Image Upload & Preview Gallery</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #89f7fe, #66a6ff);
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #fff;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+    }
+    .upload-box {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    #imageInput {
+      padding: 12px 18px;
+      background: #fff;
+      border: 2px solid #ff7e5f;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #ff7e5f;
+      transition: 0.3s;
+    }
+    #imageInput:hover {
+      background: #ff7e5f;
+      color: #fff;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .gallery img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+      border: 3px solid #fff;
+      transition: transform 0.3s;
+    }
+    .gallery img:hover {
+      transform: scale(1.05);
+    }
+    .error {
+      text-align: center;
+      color: #8b0000;
+      font-weight: bold;
+      margin-bottom: 10px;
+      background: #ffd1d1;
+      padding: 10px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>SnapZone – Upload & Preview Images</h1>
+  <div class="upload-box">
+    <input type="file" id="imageInput" accept="image/*" multiple />
+  </div>
+  <div class="error" id="errorMsg"></div>
+  <div class="gallery" id="gallery"></div>
+
+  <script>
+    const imageInput = document.getElementById("imageInput");
+    const gallery = document.getElementById("gallery");
+    const errorMsg = document.getElementById("errorMsg");
+
+    const MAX_SIZE = 2 * 1024 * 1024; // 2MB
+
+    imageInput.addEventListener("change", function (event) {
+      const files = event.target.files;
+      errorMsg.textContent = "";
+
+      if (!files || files.length === 0) {
+        errorMsg.textContent = "No files selected.";
+        return;
+      }
+
+      Array.from(files).forEach((file) => {
+        if (!file.type.startsWith("image/")) {
+          errorMsg.textContent = "Error: Only image files are allowed.";
+          return;
+        }
+
+        if (file.size > MAX_SIZE) {
+          errorMsg.textContent = "Error: File size must be under 2MB.";
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = document.createElement("img");
+          img.src = e.target.result;
+          gallery.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  </script>
+</body>
+</html>
